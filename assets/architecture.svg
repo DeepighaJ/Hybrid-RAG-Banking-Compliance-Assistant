@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" xmlns:c2pa="http://c2pa.org/manifest">
 <title>Hybrid RAG Banking Compliance Assistant Architecture</title>
-<desc>Two-pipeline architecture: a document ingestion and indexing pipeline builds FAISS and BM25 indexes from banking PDFs using Azure OpenAI embeddings; a retrieval and generation pipeline processes a user question through hybrid retrieval (BM25, FAISS, reciprocal rank fusion), maximal marginal relevance to reduce redundant chunks, cross-encoder reranking, and Azure OpenAI GPT-5 mini generation. A separate evaluation and regression testing panel reports Ragas scores (Faithfulness 1.0, Context Precision 1.0, Answer Relevancy 0.81) alongside a Promptfoo regression suite (14 of 14 test cases passing), both judged independently by Llama 3.3 70B via Groq.</desc>
+<desc>Two-pipeline architecture: a document ingestion and indexing pipeline builds FAISS and BM25 indexes from two fictional Eastmere Bank policy PDFs using document-aware chunking and Azure OpenAI embeddings; a retrieval and generation pipeline processes a user question through hybrid retrieval (BM25 with a code-aware tokenizer, FAISS, reciprocal rank fusion), maximal marginal relevance to reduce redundant chunks, cross-encoder reranking to the top 5 chunks, and Azure OpenAI GPT-5 mini generation with policy-code citations. A separate evaluation and regression testing panel reports Ragas averages over 17 in-scope questions (Faithfulness 0.89, Context Precision 0.84, Answer Relevancy 0.85) alongside a Promptfoo regression suite (18 of 19 test cases passing), judged by gpt-oss-120b via Groq.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M2 1L8 5L2 9" fill="none" stroke="#5b6472" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -53,13 +53,14 @@
 
 <g>
 <rect class="card blue" x="70" y="150" width="490" height="70" rx="12"/>
-<text class="cardTitle blueTxt" x="315" y="188" text-anchor="middle" dominant-baseline="central">Banking PDFs</text>
+<text class="cardTitle blueTxt" x="315" y="176" text-anchor="middle" dominant-baseline="central">Eastmere Bank policy PDFs</text>
+<text class="cardSub blueSub" x="315" y="198" text-anchor="middle" dominant-baseline="central">KYC &amp; CDD Procedures FAQ + AML Risk Assessment Policy (fictional)</text>
 </g>
 
 <g>
 <rect class="card blue" x="70" y="250" width="490" height="80" rx="12"/>
-<text class="cardTitle blueTxt" x="315" y="278" text-anchor="middle" dominant-baseline="central">Chunking &amp; metadata tagging</text>
-<text class="cardSub blueSub" x="315" y="300" text-anchor="middle" dominant-baseline="central">Recursive splitter, per-document tags</text>
+<text class="cardTitle blueTxt" x="315" y="278" text-anchor="middle" dominant-baseline="central">Document-aware chunking &amp; metadata</text>
+<text class="cardSub blueSub" x="315" y="300" text-anchor="middle" dominant-baseline="central">FAQ: one question per chunk · Policy: recursive splitter</text>
 </g>
 
 <g>
@@ -70,7 +71,8 @@
 
 <g>
 <rect class="card teal" x="70" y="470" width="490" height="70" rx="12"/>
-<text class="cardTitle tealTxt" x="315" y="508" text-anchor="middle" dominant-baseline="central">FAISS + BM25 indexes</text>
+<text class="cardTitle tealTxt" x="315" y="496" text-anchor="middle" dominant-baseline="central">FAISS + BM25 indexes</text>
+<text class="cardSub tealSub" x="315" y="518" text-anchor="middle" dominant-baseline="central">BM25 uses a code-aware tokenizer (matches CDD-5.4, RA-3.5)</text>
 </g>
 
 <line x1="315" y1="220" x2="315" y2="248" class="arr" marker-end="url(#arrow)"/>
@@ -107,13 +109,13 @@
 <g>
 <rect class="card purple" x="640" y="420" width="490" height="70" rx="12"/>
 <text class="cardTitle purpleTxt" x="885" y="448" text-anchor="middle" dominant-baseline="central">Cross-encoder reranking</text>
-<text class="cardSub purpleSub" x="885" y="468" text-anchor="middle" dominant-baseline="central">BAAI/bge-reranker-v2-m3</text>
+<text class="cardSub purpleSub" x="885" y="468" text-anchor="middle" dominant-baseline="central">BAAI/bge-reranker-v2-m3 · top 5 chunks</text>
 </g>
 
 <g>
 <rect class="card coral" x="640" y="510" width="490" height="64" rx="12"/>
 <text class="cardTitle coralTxt" x="885" y="536" text-anchor="middle" dominant-baseline="central">Azure OpenAI – GPT-5 mini</text>
-<text class="cardSub coralSub" x="885" y="555" text-anchor="middle" dominant-baseline="central">Grounded answer + sources</text>
+<text class="cardSub coralSub" x="885" y="555" text-anchor="middle" dominant-baseline="central">Grounded answer with policy-code citations</text>
 </g>
 
 <line x1="885" y1="172" x2="885" y2="178" class="arr" marker-end="url(#arrow)"/>
@@ -122,38 +124,38 @@
 <line x1="885" y1="400" x2="885" y2="418" class="arr" marker-end="url(#arrow)"/>
 <line x1="885" y1="490" x2="885" y2="508" class="arr" marker-end="url(#arrow)"/>
 
-<!-- Cross-panel connector: indexes feed hybrid retrieval — bolded per feedback -->
+<!-- Cross-panel connector: indexes feed hybrid retrieval -->
 <path d="M560 505 L604 505 L604 292 L638 292" fill="none" stroke="#0f6e56" stroke-width="2.6" marker-end="url(#arrowBold)"/>
 
-<!-- Ragas Evaluation Pipeline — visually separate -->
+<!-- Evaluation panel -->
 <rect class="evalpanel" x="40" y="640" width="1120" height="220" rx="18"/>
 <text class="paneltitle" x="70" y="678" fill="#4a3f9e">Evaluation &amp; regression testing</text>
-<text class="cardSub" x="70" y="700" fill="#6a5fc0">Ragas + Promptfoo, both judged by Llama 3.3 70B (Groq) — independent of the pipeline's Azure model</text>
+<text class="cardSub" x="70" y="700" fill="#6a5fc0">Ragas averages over 17 in-scope questions + Promptfoo suite, judged by gpt-oss-120b (Groq) and cross-checked claim by claim</text>
 
 <g>
 <rect class="card purple" x="70" y="720" width="250" height="110" rx="14"/>
-<text class="statnum purpleTxt" x="195" y="765">1.00</text>
-<text class="statlabel" x="195" y="800">Faithfulness</text>
+<text class="statnum purpleTxt" x="195" y="770">0.89</text>
+<text class="statlabel" x="195" y="805">Faithfulness</text>
 </g>
 
 <g>
 <rect class="card purple" x="340" y="720" width="250" height="110" rx="14"/>
-<text class="statnum purpleTxt" x="465" y="765">1.00</text>
-<text class="statlabel" x="465" y="800">Context precision</text>
+<text class="statnum purpleTxt" x="465" y="770">0.84</text>
+<text class="statlabel" x="465" y="805">Context precision</text>
 </g>
 
 <g>
 <rect class="card purple" x="610" y="720" width="250" height="110" rx="14"/>
-<text class="statnum purpleTxt" x="735" y="765">0.81</text>
-<text class="statlabel" x="735" y="800">Answer relevancy</text>
+<text class="statnum purpleTxt" x="735" y="770">0.85</text>
+<text class="statlabel" x="735" y="805">Answer relevancy</text>
 </g>
 
 <g>
 <rect class="card teal" x="880" y="720" width="250" height="110" rx="14"/>
-<text class="statnum tealTxt" x="1005" y="765">14/14</text>
-<text class="statlabel" x="1005" y="800">Promptfoo regression</text>
+<text class="statnum tealTxt" x="1005" y="770">18/19</text>
+<text class="statlabel" x="1005" y="805">Promptfoo regression</text>
 </g>
 
 <text class="footer" x="600" y="882">Built with LangChain · Azure OpenAI · FAISS · BM25 · Ragas · Promptfoo</text>
 
-</svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5NWVkOThhMy1kODk3LTRlZDItOTgxNS00YzVmYTJiYTgxYjAAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaB0YwLzHC6lSfn3PAgCQQ0cAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkY2NjNDhkMC0wYzU2LTRmMzAtODI3NS1jNmY5NzkzNTM4MGJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNosyoEeWXcjgwCmfLjFQt6oQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggcKusf/gdIq37F58qhpLR4yoHVlAKvzAcKf1t9CAdDlmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHRXH3PUTe7+jVilmaxGJHoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGNh+OhRY5EZRv8mWbWRXnyqDvMNXYtGzT8xRfX8sWkuZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSTDZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjk1ZWQ5OGEzLWQ4OTctNGVkMi05ODE1LTRjNWZhMmJhODFiMC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjE3NDQ5NzRjLWE1ZWMtNDE4OC1hY2VhLTY4Y2ZmZTE0NGQxYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBwq6x/+B0irfsXnyqGktHjKgdWUAq/MBwp/W30IB0OWaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgglqpNqADPn1bAbobMVWwKNUAZ4Y/MnuCxnOA2922FBAKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg+jhedJOJHXjcWu5HvcCowNwVZ5pZtzV5wpEdPrqLfLV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCqefKhxHVRqGJbmN1l0L9YxQWAwxsPWTYeWbZhEGdI8YeOFdgJL0UQ1VWF0q0rpWOZ64G9UB3wrxIXFltaGCas=</c2pa:manifest></metadata></svg>
